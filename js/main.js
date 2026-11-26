@@ -3,4 +3,6 @@
 function onInit() {
   initMemeEditor();
   renderMeme();
+
+  renderGallery();
 }

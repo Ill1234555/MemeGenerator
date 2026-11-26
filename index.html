@@ -14,7 +14,7 @@
       <h1>Meme Generator</h1>
       <nav>
         <ul>
-          <li>Gallery</li>
+          <li onclick="onShowGallery()">Gallery</li>
           <li>About</li>
         </ul>
       </nav>
@@ -22,12 +22,9 @@
 
     <main>
       <section class="gallery"></section>
-      <section class="editor">
+      <section class="editor" hidden>
         <div class="canvas-container">
-          <canvas
-            width="476"
-            height="546"
-          ></canvas>
+          <canvas width="476" height="546"></canvas>
         </div>
       </section>
     </main>

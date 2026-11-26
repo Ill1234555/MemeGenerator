@@ -9,6 +9,10 @@ function initMemeEditor() {
 }
 
 function renderMeme() {
+  const meme = getMeme();
+  const line = meme.lines[meme.selectedLineIdx];
+  const selectedImg = getImgById(meme.selectedImgId);
+   
   const img = new Image();
 
   img.onload = function () {
@@ -16,14 +20,14 @@ function renderMeme() {
 
     gCtx.drawImage(img, 0, 0, gElCanvas.width, gElCanvas.height);
 
-    gCtx.font = "40px Impact";
+    gCtx.font = `${line.size}px Impact`;
     gCtx.textAlign = "center";
-    gCtx.fillStyle = "white";
+    gCtx.fillStyle = line.color;
     gCtx.strokeStyle = "black";
-    gCtx.lineWidth = "2";
-    gCtx.strokeText("HELLO MEME", gElCanvas.width / 2, 50);
+    gCtx.lineWidth = 2;
+    gCtx.strokeText(line.txt, gElCanvas.width / 2, 50);
 
-    gCtx.fillText("HELLO MEME", gElCanvas.width / 2, 50);
+    gCtx.fillText(line.txt, gElCanvas.width / 2, 50);
   };
-  img.src = "imgs/meme-imgs (square)/1.jpg";
+  img.src = selectedImg.url;
 }
