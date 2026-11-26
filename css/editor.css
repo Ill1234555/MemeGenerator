@@ -1,0 +1,8 @@
+canvas {
+  display: block;
+
+  border: 1px solid black;
+  box-sizing: border-box;
+  border-radius: 25px;
+  touch-action: none;
+}
