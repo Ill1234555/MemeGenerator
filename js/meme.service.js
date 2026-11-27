@@ -40,3 +40,15 @@ function setImg(imgId) {
 function setLineTxt(txt) {
   gMeme.lines[gMeme.selectedLineIdx].txt = txt;
 }
+
+function setLineColor(color) {
+  gMeme.lines[gMeme.selectedLineIdx].color = color;
+}
+
+function changeLineSize(diff) {
+  gMeme.lines[gMeme.selectedLineIdx].size += diff;
+
+  if (gMeme.lines[gMeme.selectedLineIdx].size < 10) {
+    gMeme.lines[gMeme.selectedLineIdx].size = 10;
+  }
+}

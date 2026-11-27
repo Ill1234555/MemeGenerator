@@ -32,6 +32,24 @@
           placeholder="Enter text"
           oninput="onSetLineTxt(this.value)"
         />
+
+        <input
+          type="color"
+          value="#ffffff"
+          class="meme-color"
+          oninput="onSetLineColor(this.value)"
+        />
+
+        <button onclick="onChangeLineSize(2)">A+</button>
+        <button onclick="onChangeLineSize(-2)">A-</button>
+        
+        <a
+          href="#"
+          onclick="onDownloadMeme()"
+          class="btn-download"
+          download="meme.jpg"
+          >Download</a
+        >
       </section>
     </main>
 

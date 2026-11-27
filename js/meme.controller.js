@@ -39,3 +39,19 @@ function onSetLineTxt(txt) {
   setLineTxt(txt);
   renderMeme();
 }
+
+function onDownloadMeme() {
+  const imgUrl = gElCanvas.toDataURL("image/jpeg");
+  const elDownload = document.querySelector(".btn-download");
+  elDownload.href = imgUrl;
+}
+
+function onSetLineColor(color) {
+  setLineColor(color);
+  renderMeme();
+}
+
+function onChangeLineSize(diff) {
+  changeLineSize(diff);
+  renderMeme();
+}
