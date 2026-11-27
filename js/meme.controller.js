@@ -11,8 +11,11 @@ function initMemeEditor() {
 function renderMeme() {
   const meme = getMeme();
   const line = meme.lines[meme.selectedLineIdx];
+  const elInput = document.querySelector(".meme-txt");
+  elInput.value = line.txt;
+
   const selectedImg = getImgById(meme.selectedImgId);
-   
+
   const img = new Image();
 
   img.onload = function () {
@@ -30,4 +33,9 @@ function renderMeme() {
     gCtx.fillText(line.txt, gElCanvas.width / 2, 50);
   };
   img.src = selectedImg.url;
+}
+
+function onSetLineTxt(txt) {
+  setLineTxt(txt);
+  renderMeme();
 }

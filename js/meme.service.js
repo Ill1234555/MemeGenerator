@@ -36,3 +36,7 @@ function getImgs() {
 function setImg(imgId) {
   gMeme.selectedImgId = imgId;
 }
+
+function setLineTxt(txt) {
+  gMeme.lines[gMeme.selectedLineIdx].txt = txt;
+}
