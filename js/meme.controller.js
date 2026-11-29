@@ -14,7 +14,7 @@ function renderMeme() {
   const elInput = document.querySelector(".meme-txt");
   elInput.value = line.txt;
 
-  const elColor = document.querySelector('.meme-color');
+  const elColor = document.querySelector(".meme-color");
   elColor.value = line.color;
 
   const selectedImg = getImgById(meme.selectedImgId);
@@ -26,10 +26,10 @@ function renderMeme() {
 
     gCtx.drawImage(img, 0, 0, gElCanvas.width, gElCanvas.height);
 
-    for (var i = 0; i < meme.lines.length; i++) {
-      var currLine = meme.lines[i];
+    for (let i = 0; i < meme.lines.length; i++) {
+      const currLine = meme.lines[i];
 
-      var y;
+      let y;
       if (i === 0) y = 50;
       else if (i === 1) y = gElCanvas.height - 20;
       else y = gElCanvas.height / 2;
@@ -42,14 +42,18 @@ function renderMeme() {
       gCtx.strokeText(currLine.txt, gElCanvas.width / 2, y);
       gCtx.fillText(currLine.txt, gElCanvas.width / 2, y);
 
+      const textWidth = gCtx.measureText(currLine.txt).width;
+      const textHeight = currLine.size;
+      const startX = gElCanvas.width / 2 - textWidth / 2;
+      const startY = y - textHeight;
+      const padding = 5;
+
+      currLine.x = startX;
+      currLine.y = startY;
+      currLine.width = textWidth;
+      currLine.height = textHeight;
+
       if (i === meme.selectedLineIdx) {
-        var textWidth = gCtx.measureText(currLine.txt).width;
-        var textHeight = currLine.size;
-        var startX = gElCanvas.width / 2 - textWidth / 2;
-        var startY = y - textHeight;
-
-        var padding = 5;
-
         gCtx.strokeStyle = "white";
         gCtx.strokeRect(
           startX - padding,
@@ -92,4 +96,26 @@ function onAddLine() {
 function onSwitchLine() {
   switchLine();
   renderMeme();
+}
+
+function onCanvasClick(ev) {
+  const x = ev.offsetX;
+  const y = ev.offsetY;
+
+  const meme = getMeme();
+
+  for (let i = 0; i < meme.lines.length; i++) {
+    const currLine = meme.lines[i];
+
+    if (
+      x >= currLine.x &&
+      x <= currLine.x + currLine.width &&
+      y >= currLine.y &&
+      y <= currLine.y + currLine.height
+    ) {
+      setSelectedLine(i);
+      renderMeme();
+      break;
+    }
+  }
 }

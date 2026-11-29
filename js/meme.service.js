@@ -75,3 +75,7 @@ function switchLine() {
     gMeme.selectedLineIdx = 0;
   }
 }
+
+function setSelectedLine(lineIdx) {
+  gMeme.selectedLineIdx = lineIdx;
+}
