@@ -14,7 +14,12 @@ var gMeme = {
     {
       txt: "HELLO MEME",
       size: 40,
-      color: "white",
+      color: "#ffffff",
+    },
+    {
+      txt: "SECOND LINE",
+      size: 40,
+      color: "#ffffff",
     },
   ],
 };
@@ -50,5 +55,23 @@ function changeLineSize(diff) {
 
   if (gMeme.lines[gMeme.selectedLineIdx].size < 10) {
     gMeme.lines[gMeme.selectedLineIdx].size = 10;
+  }
+}
+
+function addLine() {
+  gMeme.lines.push({
+    txt: "NEW LINE",
+    size: 40,
+    color: "#ffffff",
+  });
+
+  gMeme.selectedLineIdx = gMeme.lines.length - 1;
+}
+
+function switchLine() {
+  gMeme.selectedLineIdx++;
+
+  if (gMeme.selectedLineIdx === gMeme.lines.length) {
+    gMeme.selectedLineIdx = 0;
   }
 }
