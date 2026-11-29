@@ -1,8 +1,276 @@
-canvas {
-  display: block;
-
-  border: 1px solid black;
+.canvas-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 549px;
+  border: 6px solid #34373e;
+  border-radius: 30px;
+  background-color: #22252c;
   box-sizing: border-box;
-  border-radius: 25px;
+  overflow: hidden;
+
+  position: relative;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 24px;
   touch-action: none;
+}
+
+.editor:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 479px) minmax(0, 528px);
+  justify-content: center;
+  align-items: stretch;
+  gap: 80px;
+  padding: 20px;
+}
+
+.editor-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background-color: #363940;
+  border-radius: 30px;
+  min-height: 549px;
+  padding: 24px 40px;
+  box-sizing: border-box;
+  box-shadow: inset 0 -5px 0 #303239;
+}
+
+.editor-tools button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  cursor: pointer;
+}
+
+.editor-tools button:disabled {
+  cursor: default;
+}
+
+.editor-tools button img {
+  display: block;
+  object-fit: contain;
+  max-width: 100%;
+}
+
+.meme-txt {
+  width: 100%;
+  height: 56px;
+  box-sizing: border-box;
+  background-color: #e8ebf0;
+  color: #383b42;
+  border: none;
+  border-radius: 30px;
+  box-shadow:
+    0 5px 0 #bbc3d1,
+    inset 0 4px 0 #ffffff;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 500;
+  outline: none;
+  padding: 0 15px;
+}
+
+.line-controls {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+
+.line-controls button {
+  width: 57px;
+  height: 52px;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.btn-switch {
+  background-color: #29a9c7;
+  box-shadow:
+    0 5px 0 #008393,
+    inset 0 5px 0 #67c1d5;
+}
+
+.btn-add {
+  background-color: #35c34b;
+  box-shadow:
+    0 5px 0 #08752a,
+    inset 0 5px 0 #66d776;
+}
+
+.btn-delete {
+  background-color: #e63434;
+  box-shadow:
+    0 5px 0 #a00c0c,
+    inset 0 5px 0 #f47368;
+}
+
+.text-controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px 20px;
+  background-color: #189f9d;
+  border-radius: 16px;
+  padding: 12px 18px 18px;
+}
+
+.text-controls button,
+.font-select,
+.color-control {
+  height: 50px;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 5px 0 #397e7e;
+}
+
+.font-select {
+  grid-column: span 3;
+  appearance: none;
+  background-image: url("../imgs/icon-dropdown.png");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  color: #22252c;
+  font-size: 24px;
+  font-weight: bold;
+  padding: 0 35px 0 20px;
+}
+
+.color-control {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+.color-control img {
+  width: 36px;
+}
+
+.meme-color {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+}
+
+.sticker-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 50px;
+  padding: 10px 15px;
+  gap: 8px;
+}
+
+.sticker-controls button {
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+}
+
+.sticker-controls img {
+  max-height: 68px;
+}
+
+.export-controls {
+  display: flex;
+  gap: 18px;
+}
+
+.btn-share,
+.btn-download {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  border-radius: 16px;
+  color: #ffffff;
+  font-size: 22px;
+  text-decoration: none;
+}
+
+.btn-share {
+  background-color: #207dcc;
+  box-shadow:
+    0 5px 0 #185f9c,
+    inset 0 5px 0 #57a7e8;
+}
+
+.btn-download {
+  background-color: #873cb2;
+  box-shadow:
+    0 5px 0 #5c2580,
+    inset 0 5px 0 #ba75dc;
+}
+
+.export-controls img {
+  width: 24px;
+}
+
+@media (max-width: 1000px) {
+  .editor:not([hidden]) {
+    grid-template-columns: minmax(0, 528px);
+    gap: 25px;
+    padding: 15px;
+  }
+
+  .canvas-container {
+    min-height: 0;
+    aspect-ratio: 476 / 546;
+  }
+
+  .editor-tools {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .editor-tools {
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .text-controls {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .text-controls button img {
+    max-width: 30px;
+  }
+
+  .font-select {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .sticker-controls img {
+    max-height: 45px;
+  }
+
+  .btn-share,
+  .btn-download {
+    font-size: 16px;
+    gap: 6px;
+  }
 }

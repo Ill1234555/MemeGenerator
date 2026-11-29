@@ -11,7 +11,7 @@
   </head>
   <body onload="onInit()">
     <header>
-      <h1>Meme Generator</h1>
+      <img src="imgs/logo.png" class="logo" alt="Meme Generator" />
       <nav>
         <ul>
           <li onclick="onShowGallery()">Gallery</li>
@@ -21,37 +21,142 @@
     </header>
 
     <main>
-      <section class="gallery"></section>
+      <section class="gallery">
+        <div class="gallery-controls">
+          <div class="search-container">
+            <input type="search" class="gallery-search" placeholder="Search" />
+          </div>
+
+          <div class="keyword-list">
+            <span>Funny</span>
+            <span>Animal</span>
+            <span>Men</span>
+            <span>Women</span>
+          </div>
+
+          <button class="btn-more">More</button>
+        </div>
+
+        <div class="gallery-grid"></div>
+      </section>
+
       <section class="editor" hidden>
         <div class="canvas-container">
-          <canvas width="476" height="546" onclick="onCanvasClick(event)"></canvas>
+          <canvas
+            width="476"
+            height="546"
+            onclick="onCanvasClick(event)"
+          ></canvas>
         </div>
-        <input
-          type="text"
-          class="meme-txt"
-          placeholder="Enter text"
-          oninput="onSetLineTxt(this.value)"
-        />
 
-        <input
-          type="color"
-          value="#ffffff"
-          class="meme-color"
-          oninput="onSetLineColor(this.value)"
-        />
+        <div class="editor-tools">
+          <input
+            type="text"
+            class="meme-txt"
+            placeholder="Enter text"
+            oninput="onSetLineTxt(this.value)"
+          />
 
-        <button onclick="onChangeLineSize(2)">A+</button>
-        <button onclick="onChangeLineSize(-2)">A-</button>
-        <button onclick="onAddLine()">+</button>
-        <button onclick="onSwitchLine()">⇅</button>
-        
-        <a
-          href="#"
-          onclick="onDownloadMeme()"
-          class="btn-download"
-          download="meme.jpg"
-          >Download</a
-        >
+          <div class="line-controls">
+            <button class="btn-switch" onclick="onSwitchLine()">
+              <img src="imgs/icon-switch-line.png" alt="Switch Line" />
+            </button>
+
+            <button class="btn-add" onclick="onAddLine()">
+              <img src="imgs/icon-add-line.png" alt="Add Line" />
+            </button>
+
+            <button class="btn-delete" disabled>
+              <img src="imgs/icon-delete.png" alt="Delete Line" />
+            </button>
+          </div>
+
+          <div class="text-controls">
+            <button onclick="onChangeLineSize(2)">
+              <img src="imgs/icon-font-increase.png" alt="Increase Size" />
+            </button>
+
+            <button onclick="onChangeLineSize(-2)">
+              <img src="imgs/icon-font-decrease.png" alt="Decrease Size" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/icon-align-left.png" alt="Align Left" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/icon-align-center.png" alt="Align Center" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/icon-align-right.png" alt="Align Right" />
+            </button>
+
+            <select class="font-select" disabled>
+              <option>IMPACT</option>
+              <option>Arial</option>
+              <option>Verdana</option>
+            </select>
+
+            <button disabled>
+              <img src="imgs/icon-stroke-color.png" alt="Stroke Color" />
+            </button>
+
+            <label class="color-control">
+              <img src="imgs/icon-font-color.png" alt="Font Color" />
+
+              <input
+                type="color"
+                class="meme-color"
+                value="#ffffff"
+                oninput="onSetLineColor(this.value)"
+              />
+            </label>
+          </div>
+
+          <div class="sticker-controls">
+            <button disabled>
+              <img src="imgs/icon-arrow-left.png" alt="Previous" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/sticker-angry.png" alt="Angry" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/sticker-grin.png" alt="Grin" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/sticker-scared.png" alt="Scared" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/sticker-sad.png" alt="Sad" />
+            </button>
+
+            <button disabled>
+              <img src="imgs/icon-arrow-right.png" alt="Next" />
+            </button>
+          </div>
+
+          <div class="export-controls">
+            <button class="btn-share" disabled>
+              <img src="imgs/icon-share.png" alt="" />
+              Share
+            </button>
+
+            <a
+              href="#"
+              class="btn-download"
+              onclick="onDownloadMeme()"
+              download="meme.jpg"
+            >
+              <img src="imgs/icon-download.png" alt="" />
+              Download
+            </a>
+          </div>
+        </div>
       </section>
     </main>
 

@@ -22,9 +22,23 @@ function renderMeme() {
   const img = new Image();
 
   img.onload = function () {
-    gElCanvas.height = (img.naturalHeight * gElCanvas.width) / img.naturalWidth;
+    if (gElCanvas.clientWidth && gElCanvas.clientHeight) {
+      gElCanvas.height =
+        (gElCanvas.width * gElCanvas.clientHeight) / gElCanvas.clientWidth;
+    }
 
-    gCtx.drawImage(img, 0, 0, gElCanvas.width, gElCanvas.height);
+    const scale = Math.max(
+      gElCanvas.width / img.naturalWidth,
+      gElCanvas.height / img.naturalHeight,
+    );
+
+    const imgWidth = img.naturalWidth * scale;
+    const imgHeight = img.naturalHeight * scale;
+
+    const imgX = (gElCanvas.width - imgWidth) / 2;
+    const imgY = (gElCanvas.height - imgHeight) / 2;
+
+    gCtx.drawImage(img, imgX, imgY, imgWidth, imgHeight);
 
     for (let i = 0; i < meme.lines.length; i++) {
       const currLine = meme.lines[i];
@@ -99,8 +113,8 @@ function onSwitchLine() {
 }
 
 function onCanvasClick(ev) {
-  const x = ev.offsetX;
-  const y = ev.offsetY;
+  const x = ev.offsetX * (gElCanvas.width / gElCanvas.clientWidth);
+  const y = ev.offsetY * (gElCanvas.height / gElCanvas.clientHeight);
 
   const meme = getMeme();
 

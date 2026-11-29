@@ -1,7 +1,9 @@
+"use strict";
+
 function renderGallery() {
   const imgs = getImgs();
 
-  const elGallery = document.querySelector(".gallery");
+  const elGallery = document.querySelector(".gallery-grid");
 
   const strHTMLs = imgs.map(
     (img) => `<img src="${img.url}" onclick="onImgSelect(${img.id})">`,

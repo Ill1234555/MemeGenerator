@@ -1,11 +1,16 @@
-var gImgs = [
-  {
-    id: 1,
-    url: "imgs/meme-imgs (square)/1.jpg",
-    keywords: ["trump", "politics"],
-  },
-  { id: 2, url: "imgs/meme-imgs (square)/2.jpg", keywords: ["dog", "cute"] },
-];
+"use strict";
+
+const gImgs = [];
+
+function createImgs() {
+  for (let i = 1; i <= 18; i++) {
+    gImgs.push({
+      id: i,
+      url: `imgs/meme-imgs (square)/${i}.jpg`,
+      keywords: [],
+    });
+  }
+}
 
 var gMeme = {
   selectedImgId: 1,
