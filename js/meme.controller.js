@@ -15,7 +15,7 @@ function initMemeEditor() {
   gCtx = gElCanvas.getContext("2d");
 }
 
-function renderMeme() {
+function renderMeme(showFrame = true, onRendered = null) {
   const meme = getMeme();
   const line = meme.lines[meme.selectedLineIdx];
 
@@ -161,7 +161,7 @@ function renderMeme() {
       currLine.width = textWidth;
       currLine.height = textHeight;
 
-      if (i === meme.selectedLineIdx) {
+      if (i === meme.selectedLineIdx && showFrame) {
         gCtx.beginPath();
         gCtx.strokeStyle = "#ffffff66";
         gCtx.fillStyle = "#ffffff33";
@@ -204,6 +204,7 @@ function renderMeme() {
         gCtx.fillText(wrappedLines[j], x, lineY);
       }
     }
+    if (onRendered) onRendered();
   };
 
   img.src = selectedImg.url;
@@ -214,10 +215,21 @@ function onSetLineTxt(txt) {
   renderMeme();
 }
 
-function onDownloadMeme() {
-  const imgUrl = gElCanvas.toDataURL("image/jpeg");
-  const elDownload = document.querySelector(".btn-download");
-  elDownload.href = imgUrl;
+function onDownloadMeme(ev) {
+  ev.preventDefault();
+
+  renderMeme(false, () => {
+    const elDownload = document.createElement("a");
+
+    elDownload.href = gElCanvas.toDataURL("image/jpeg");
+    elDownload.download = "meme.jpg";
+
+    document.body.appendChild(elDownload);
+    elDownload.click();
+    elDownload.remove();
+
+    renderMeme();
+  });
 }
 
 function onSetLineColor(color) {

@@ -11,13 +11,29 @@
   </head>
   <body onload="onInit()">
     <header>
-      <img src="imgs/logo.png" class="logo" alt="Meme Generator" />
+      <img
+        src="imgs/logo.png"
+        class="logo"
+        alt="Meme Generator"
+        onclick="onReturnToEditor()"
+      />
       <nav>
         <ul>
           <li onclick="onShowGallery()">Gallery</li>
           <li>About</li>
         </ul>
       </nav>
+
+      <button
+        class="btn-menu"
+        onclick="onToggleMenu()"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </header>
 
     <main>
@@ -159,7 +175,7 @@
             <a
               href="#"
               class="btn-download"
-              onclick="onDownloadMeme()"
+              onclick="onDownloadMeme(event)"
               download="meme.jpg"
             >
               <img src="imgs/icon-download.png" alt="" />

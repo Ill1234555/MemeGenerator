@@ -1,7 +1,14 @@
-.canvas-container {
-  display: flex;
+.editor:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 479px) minmax(0, 528px);
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
+  gap: 80px;
+  padding: 20px;
+}
+
+.canvas-container {
+  position: relative;
   width: 100%;
   min-width: 0;
   min-height: 549px;
@@ -10,8 +17,6 @@
   background-color: #22252c;
   box-sizing: border-box;
   overflow: hidden;
-
-  position: relative;
 }
 
 canvas {
@@ -23,15 +28,6 @@ canvas {
   border: none;
   border-radius: 24px;
   touch-action: none;
-}
-
-.editor:not([hidden]) {
-  display: grid;
-  grid-template-columns: minmax(0, 479px) minmax(0, 528px);
-  justify-content: center;
-  align-items: stretch;
-  gap: 80px;
-  padding: 20px;
 }
 
 .editor-tools {
@@ -46,12 +42,22 @@ canvas {
   box-shadow: inset 0 -5px 0 #303239;
 }
 
-.editor-tools button {
+.editor-tools button,
+.color-control,
+.btn-share,
+.btn-download {
   display: flex;
   justify-content: center;
   align-items: center;
-  border: none;
+}
+
+.editor-tools button,
+.color-control {
   cursor: pointer;
+}
+
+.editor-tools button {
+  border: none;
 }
 
 .editor-tools button:disabled {
@@ -67,6 +73,7 @@ canvas {
 .meme-txt {
   width: 100%;
   height: 56px;
+  padding: 0 15px;
   box-sizing: border-box;
   background-color: #e8ebf0;
   color: #383b42;
@@ -79,7 +86,6 @@ canvas {
   font-size: 24px;
   font-weight: 500;
   outline: none;
-  padding: 0 15px;
 }
 
 .line-controls {
@@ -130,7 +136,6 @@ canvas {
 .color-control {
   height: 50px;
   background-color: #ffffff;
-  border: none;
   border-radius: 10px;
   box-shadow: 0 5px 0 #397e7e;
 }
@@ -138,6 +143,7 @@ canvas {
 .font-select {
   grid-column: span 3;
   appearance: none;
+  border: none;
   background-image: url("../imgs/icon-dropdown.png");
   background-repeat: no-repeat;
   background-position: right 15px center;
@@ -149,10 +155,6 @@ canvas {
 
 .color-control {
   position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
 }
 
 .color-control img {
@@ -201,9 +203,6 @@ canvas {
 .btn-share,
 .btn-download {
   flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   gap: 12px;
   height: 50px;
   border-radius: 16px;
