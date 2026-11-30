@@ -20,16 +20,29 @@ function renderMeme() {
   const line = meme.lines[meme.selectedLineIdx];
 
   const elInput = document.querySelector(".meme-txt");
-  elInput.value = line.txt;
+  elInput.value = line ? line.txt : "";
 
   const elColor = document.querySelector(".meme-color");
-  elColor.value = line.color;
+  elColor.value = line ? line.color : "#ffffff";
 
   const elFont = document.querySelector(".font-select");
-  elFont.value = line.font;
+  elFont.value = line ? line.font : "Impact";
 
   const elStrokeColor = document.querySelector(".stroke-color");
-  elStrokeColor.value = line.strokeColor;
+  elStrokeColor.value = line ? line.strokeColor : "#000000";
+
+  elInput.disabled = !line;
+  elColor.disabled = !line;
+  elFont.disabled = !line;
+  elStrokeColor.disabled = !line;
+
+  const elButtons = document.querySelectorAll(
+    ".text-controls button, .btn-switch, .btn-delete",
+  );
+
+  for (let i = 0; i < elButtons.length; i++) {
+    elButtons[i].disabled = !line;
+  }
 
   const selectedImg = getImgById(meme.selectedImgId);
   const img = new Image();
@@ -37,8 +50,7 @@ function renderMeme() {
   img.onload = function () {
     if (gElCanvas.clientWidth && gElCanvas.clientHeight) {
       gElCanvas.height =
-        (gElCanvas.width * gElCanvas.clientHeight) /
-        gElCanvas.clientWidth;
+        (gElCanvas.width * gElCanvas.clientHeight) / gElCanvas.clientWidth;
     }
 
     const scale = Math.max(
@@ -73,8 +85,7 @@ function renderMeme() {
 
       if (currLine.posX === null) {
         if (currLine.align === "left") x = 20;
-        else if (currLine.align === "right")
-          x = gElCanvas.width - 20;
+        else if (currLine.align === "right") x = gElCanvas.width - 20;
         else x = gElCanvas.width / 2;
 
         currLine.posX = x;
@@ -82,14 +93,26 @@ function renderMeme() {
 
       x = currLine.posX;
 
-      gCtx.font = `${currLine.size}px ${currLine.font}`;
+      let fontSize = currLine.size;
+
+      gCtx.font = `${fontSize}px ${currLine.font}`;
       gCtx.textAlign = currLine.align;
       gCtx.textBaseline = "middle";
 
       const padding = FRAME_PADDING;
       const maxWidth = gElCanvas.width - 80;
-      const wrappedLines = wrapText(currLine.txt, maxWidth);
-      const lineHeight = currLine.size * 1.2;
+      const maxHeight = gElCanvas.height - padding * 2 - 8;
+
+      let wrappedLines = wrapText(currLine.txt, maxWidth);
+      let lineHeight = fontSize * 1.2;
+
+      while (wrappedLines.length * lineHeight > maxHeight && fontSize > 1) {
+        fontSize--;
+
+        gCtx.font = `${fontSize}px ${currLine.font}`;
+        wrappedLines = wrapText(currLine.txt, maxWidth);
+        lineHeight = fontSize * 1.2;
+      }
 
       if (!wrappedLines.length) wrappedLines.push("");
 
@@ -113,11 +136,7 @@ function renderMeme() {
         padding + 4,
         Math.min(
           startX,
-          gElCanvas.width -
-            textWidth -
-            padding -
-            MOVE_ICON_RADIUS -
-            4,
+          gElCanvas.width - textWidth - padding - MOVE_ICON_RADIUS - 4,
         ),
       );
 
@@ -165,24 +184,12 @@ function renderMeme() {
         gCtx.beginPath();
         gCtx.fillStyle = "#e9edf2";
 
-        gCtx.arc(
-          iconX,
-          iconY,
-          MOVE_ICON_RADIUS,
-          0,
-          Math.PI * 2,
-        );
+        gCtx.arc(iconX, iconY, MOVE_ICON_RADIUS, 0, Math.PI * 2);
 
         gCtx.fill();
 
         if (gMoveIcon.complete && gMoveIcon.naturalWidth) {
-          gCtx.drawImage(
-            gMoveIcon,
-            iconX - 11,
-            iconY - 11,
-            22,
-            22,
-          );
+          gCtx.drawImage(gMoveIcon, iconX - 11, iconY - 11, 22, 22);
         }
       }
 
@@ -316,11 +323,9 @@ function getCanvasPoint(ev) {
   const rect = gElCanvas.getBoundingClientRect();
 
   return {
-    x: (ev.clientX - rect.left) *
-      (gElCanvas.width / rect.width),
+    x: (ev.clientX - rect.left) * (gElCanvas.width / rect.width),
 
-    y: (ev.clientY - rect.top) *
-      (gElCanvas.height / rect.height),
+    y: (ev.clientY - rect.top) * (gElCanvas.height / rect.height),
   };
 }
 
@@ -384,4 +389,9 @@ function onCanvasMove(ev) {
 
 function onCanvasUp() {
   gDrag = null;
+}
+
+function onDeleteLine() {
+  deleteLine();
+  renderMeme();
 }

@@ -120,3 +120,11 @@ function setStrokeColor(color) {
 function moveLine(diff) {
   gMeme.lines[gMeme.selectedLineIdx].posY += diff;
 }
+
+function deleteLine() {
+  gMeme.lines.splice(gMeme.selectedLineIdx, 1);
+
+  if (gMeme.selectedLineIdx >= gMeme.lines.length) {
+    gMeme.selectedLineIdx = gMeme.lines.length - 1;
+  }
+}

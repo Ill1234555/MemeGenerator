@@ -30,3 +30,4 @@ function onShowGallery() {
   elEditor.hidden = true;
   elGallery.hidden = false;
 }
+
