@@ -2,6 +2,13 @@
 
 let gElCanvas;
 let gCtx;
+let gDrag = null;
+
+const gMoveIcon = new Image();
+gMoveIcon.src = "imgs/icon-move-line.png";
+
+const FRAME_PADDING = 20;
+const MOVE_ICON_RADIUS = 15;
 
 function initMemeEditor() {
   gElCanvas = document.querySelector("canvas");
@@ -11,20 +18,27 @@ function initMemeEditor() {
 function renderMeme() {
   const meme = getMeme();
   const line = meme.lines[meme.selectedLineIdx];
+
   const elInput = document.querySelector(".meme-txt");
   elInput.value = line.txt;
 
   const elColor = document.querySelector(".meme-color");
   elColor.value = line.color;
 
-  const selectedImg = getImgById(meme.selectedImgId);
+  const elFont = document.querySelector(".font-select");
+  elFont.value = line.font;
 
+  const elStrokeColor = document.querySelector(".stroke-color");
+  elStrokeColor.value = line.strokeColor;
+
+  const selectedImg = getImgById(meme.selectedImgId);
   const img = new Image();
 
   img.onload = function () {
     if (gElCanvas.clientWidth && gElCanvas.clientHeight) {
       gElCanvas.height =
-        (gElCanvas.width * gElCanvas.clientHeight) / gElCanvas.clientWidth;
+        (gElCanvas.width * gElCanvas.clientHeight) /
+        gElCanvas.clientWidth;
     }
 
     const scale = Math.max(
@@ -44,23 +58,84 @@ function renderMeme() {
       const currLine = meme.lines[i];
 
       let y;
-      if (i === 0) y = 50;
-      else if (i === 1) y = gElCanvas.height - 20;
-      else y = gElCanvas.height / 2;
 
-      gCtx.font = `${currLine.size}px Impact`;
-      gCtx.textAlign = "center";
-      gCtx.fillStyle = currLine.color;
-      gCtx.strokeStyle = "black";
-      gCtx.lineWidth = 2;
-      gCtx.strokeText(currLine.txt, gElCanvas.width / 2, y);
-      gCtx.fillText(currLine.txt, gElCanvas.width / 2, y);
+      if (currLine.posY === null) {
+        if (i === 0) y = 95;
+        else if (i === 1) y = gElCanvas.height - 100;
+        else y = gElCanvas.height / 2;
 
-      const textWidth = gCtx.measureText(currLine.txt).width;
-      const textHeight = currLine.size;
-      const startX = gElCanvas.width / 2 - textWidth / 2;
-      const startY = y - textHeight;
-      const padding = 5;
+        currLine.posY = y;
+      }
+
+      y = currLine.posY;
+
+      let x;
+
+      if (currLine.posX === null) {
+        if (currLine.align === "left") x = 20;
+        else if (currLine.align === "right")
+          x = gElCanvas.width - 20;
+        else x = gElCanvas.width / 2;
+
+        currLine.posX = x;
+      }
+
+      x = currLine.posX;
+
+      gCtx.font = `${currLine.size}px ${currLine.font}`;
+      gCtx.textAlign = currLine.align;
+      gCtx.textBaseline = "middle";
+
+      const padding = FRAME_PADDING;
+      const maxWidth = gElCanvas.width - 80;
+      const wrappedLines = wrapText(currLine.txt, maxWidth);
+      const lineHeight = currLine.size * 1.2;
+
+      if (!wrappedLines.length) wrappedLines.push("");
+
+      const textWidth = Math.max(
+        ...wrappedLines.map((txt) => gCtx.measureText(txt).width),
+      );
+
+      const textHeight = wrappedLines.length * lineHeight;
+
+      let startX;
+
+      if (currLine.align === "left") {
+        startX = x;
+      } else if (currLine.align === "right") {
+        startX = x - textWidth;
+      } else {
+        startX = x - textWidth / 2;
+      }
+
+      startX = Math.max(
+        padding + 4,
+        Math.min(
+          startX,
+          gElCanvas.width -
+            textWidth -
+            padding -
+            MOVE_ICON_RADIUS -
+            4,
+        ),
+      );
+
+      let startY = Math.max(
+        padding + 4,
+        Math.min(
+          y - textHeight / 2,
+          gElCanvas.height - textHeight - padding - 4,
+        ),
+      );
+
+      if (currLine.align === "left") {
+        x = startX;
+      } else if (currLine.align === "right") {
+        x = startX + textWidth;
+      } else {
+        x = startX + textWidth / 2;
+      }
 
       currLine.x = startX;
       currLine.y = startY;
@@ -68,16 +143,62 @@ function renderMeme() {
       currLine.height = textHeight;
 
       if (i === meme.selectedLineIdx) {
-        gCtx.strokeStyle = "white";
-        gCtx.strokeRect(
+        gCtx.beginPath();
+        gCtx.strokeStyle = "#ffffff66";
+        gCtx.fillStyle = "#ffffff33";
+        gCtx.lineWidth = 2;
+
+        gCtx.roundRect(
           startX - padding,
           startY - padding,
           textWidth + padding * 2,
           textHeight + padding * 2,
+          25,
         );
+
+        gCtx.fill();
+        gCtx.stroke();
+
+        const iconX = startX + textWidth + padding;
+        const iconY = startY + textHeight / 2;
+
+        gCtx.beginPath();
+        gCtx.fillStyle = "#e9edf2";
+
+        gCtx.arc(
+          iconX,
+          iconY,
+          MOVE_ICON_RADIUS,
+          0,
+          Math.PI * 2,
+        );
+
+        gCtx.fill();
+
+        if (gMoveIcon.complete && gMoveIcon.naturalWidth) {
+          gCtx.drawImage(
+            gMoveIcon,
+            iconX - 11,
+            iconY - 11,
+            22,
+            22,
+          );
+        }
+      }
+
+      gCtx.fillStyle = currLine.color;
+      gCtx.strokeStyle = currLine.strokeColor;
+      gCtx.lineWidth = 2;
+
+      for (let j = 0; j < wrappedLines.length; j++) {
+        const lineY = startY + lineHeight / 2 + j * lineHeight;
+
+        gCtx.strokeText(wrappedLines[j], x, lineY);
+        gCtx.fillText(wrappedLines[j], x, lineY);
       }
     }
   };
+
   img.src = selectedImg.url;
 }
 
@@ -112,13 +233,129 @@ function onSwitchLine() {
   renderMeme();
 }
 
-function onCanvasClick(ev) {
-  const x = ev.offsetX * (gElCanvas.width / gElCanvas.clientWidth);
-  const y = ev.offsetY * (gElCanvas.height / gElCanvas.clientHeight);
+function onSetLineFont(font) {
+  setLineFont(font);
+  renderMeme();
+}
 
+function onSetLineAlign(align) {
+  setLineAlign(align);
+  renderMeme();
+}
+
+function onSetStrokeColor(color) {
+  setStrokeColor(color);
+  renderMeme();
+}
+
+function onMoveLine(diff) {
+  moveLine(diff);
+  renderMeme();
+}
+
+function wrapText(txt, maxWidth) {
+  const words = txt.split(" ");
+  const lines = [];
+  let currLine = "";
+
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+
+    if (gCtx.measureText(word).width > maxWidth) {
+      const parts = splitLongWord(word, maxWidth);
+
+      if (currLine !== "") {
+        lines.push(currLine);
+      }
+
+      lines.push(...parts);
+      currLine = "";
+      continue;
+    }
+
+    const testLine = currLine ? currLine + " " + word : word;
+    const testWidth = gCtx.measureText(testLine).width;
+
+    if (testWidth > maxWidth && currLine !== "") {
+      lines.push(currLine);
+      currLine = word;
+    } else {
+      currLine = testLine;
+    }
+  }
+
+  if (currLine !== "") {
+    lines.push(currLine);
+  }
+
+  return lines;
+}
+
+function splitLongWord(word, maxWidth) {
+  const parts = [];
+  let currPart = "";
+
+  for (let i = 0; i < word.length; i++) {
+    const char = word[i];
+    const testPart = currPart + char;
+    const testWidth = gCtx.measureText(testPart).width;
+
+    if (testWidth > maxWidth && currPart !== "") {
+      parts.push(currPart);
+      currPart = char;
+    } else {
+      currPart = testPart;
+    }
+  }
+
+  parts.push(currPart);
+  return parts;
+}
+
+function getCanvasPoint(ev) {
+  const rect = gElCanvas.getBoundingClientRect();
+
+  return {
+    x: (ev.clientX - rect.left) *
+      (gElCanvas.width / rect.width),
+
+    y: (ev.clientY - rect.top) *
+      (gElCanvas.height / rect.height),
+  };
+}
+
+function onCanvasDown(ev) {
+  const { x, y } = getCanvasPoint(ev);
   const meme = getMeme();
+  const line = meme.lines[meme.selectedLineIdx];
 
-  for (let i = 0; i < meme.lines.length; i++) {
+  if (!line) return;
+
+  const iconX = line.x + line.width + FRAME_PADDING;
+  const iconY = line.y + line.height / 2;
+
+  const distance = Math.hypot(x - iconX, y - iconY);
+
+  if (distance <= MOVE_ICON_RADIUS) {
+    let startX = line.x;
+
+    if (line.align === "center") {
+      startX += line.width / 2;
+    } else if (line.align === "right") {
+      startX += line.width;
+    }
+
+    gDrag = {
+      line,
+      offsetX: x - startX,
+      offsetY: y - (line.y + line.height / 2),
+    };
+
+    gElCanvas.setPointerCapture(ev.pointerId);
+    return;
+  }
+
+  for (let i = meme.lines.length - 1; i >= 0; i--) {
     const currLine = meme.lines[i];
 
     if (
@@ -132,4 +369,19 @@ function onCanvasClick(ev) {
       break;
     }
   }
+}
+
+function onCanvasMove(ev) {
+  if (!gDrag) return;
+
+  const { x, y } = getCanvasPoint(ev);
+
+  gDrag.line.posX = x - gDrag.offsetX;
+  gDrag.line.posY = y - gDrag.offsetY;
+
+  renderMeme();
+}
+
+function onCanvasUp() {
+  gDrag = null;
 }

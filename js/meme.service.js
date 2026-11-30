@@ -20,11 +20,21 @@ var gMeme = {
       txt: "HELLO MEME",
       size: 40,
       color: "#ffffff",
+      font: "Impact",
+      align: "center",
+      strokeColor: "#000000",
+      posX: null,
+      posY: null,
     },
     {
       txt: "SECOND LINE",
       size: 40,
       color: "#ffffff",
+      font: "Impact",
+      align: "center",
+      strokeColor: "#000000",
+      posX: null,
+      posY: null,
     },
   ],
 };
@@ -61,6 +71,10 @@ function changeLineSize(diff) {
   if (gMeme.lines[gMeme.selectedLineIdx].size < 10) {
     gMeme.lines[gMeme.selectedLineIdx].size = 10;
   }
+
+  if (gMeme.lines[gMeme.selectedLineIdx].size > 80) {
+    gMeme.lines[gMeme.selectedLineIdx].size = 80;
+  }
 }
 
 function addLine() {
@@ -68,6 +82,11 @@ function addLine() {
     txt: "NEW LINE",
     size: 40,
     color: "#ffffff",
+    font: "Impact",
+    align: "center",
+    strokeColor: "#000000",
+    posX: null,
+    posY: null,
   });
 
   gMeme.selectedLineIdx = gMeme.lines.length - 1;
@@ -83,4 +102,21 @@ function switchLine() {
 
 function setSelectedLine(lineIdx) {
   gMeme.selectedLineIdx = lineIdx;
+}
+
+function setLineFont(font) {
+  gMeme.lines[gMeme.selectedLineIdx].font = font;
+}
+
+function setLineAlign(align) {
+  gMeme.lines[gMeme.selectedLineIdx].align = align;
+  gMeme.lines[gMeme.selectedLineIdx].posX = null;
+}
+
+function setStrokeColor(color) {
+  gMeme.lines[gMeme.selectedLineIdx].strokeColor = color;
+}
+
+function moveLine(diff) {
+  gMeme.lines[gMeme.selectedLineIdx].posY += diff;
 }

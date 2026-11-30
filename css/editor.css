@@ -156,10 +156,13 @@ canvas {
 }
 
 .color-control img {
-  width: 36px;
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
 }
 
-.meme-color {
+.meme-color,
+.stroke-color {
   position: absolute;
   inset: 0;
   width: 100%;

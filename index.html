@@ -45,7 +45,10 @@
           <canvas
             width="476"
             height="546"
-            onclick="onCanvasClick(event)"
+            onpointerdown="onCanvasDown(event)"
+            onpointermove="onCanvasMove(event)"
+            onpointerup="onCanvasUp(event)"
+            onpointercancel="onCanvasUp(event)"
           ></canvas>
         </div>
 
@@ -80,27 +83,34 @@
               <img src="imgs/icon-font-decrease.png" alt="Decrease Size" />
             </button>
 
-            <button disabled>
+            <button onclick="onSetLineAlign('left')">
               <img src="imgs/icon-align-left.png" alt="Align Left" />
             </button>
 
-            <button disabled>
+            <button onclick="onSetLineAlign('center')">
               <img src="imgs/icon-align-center.png" alt="Align Center" />
             </button>
 
-            <button disabled>
+            <button onclick="onSetLineAlign('right')">
               <img src="imgs/icon-align-right.png" alt="Align Right" />
             </button>
 
-            <select class="font-select" disabled>
-              <option>IMPACT</option>
+            <select class="font-select" onchange="onSetLineFont(this.value)">
+              <option>Impact</option>
               <option>Arial</option>
               <option>Verdana</option>
             </select>
 
-            <button disabled>
+            <label class="color-control">
               <img src="imgs/icon-stroke-color.png" alt="Stroke Color" />
-            </button>
+
+              <input
+                type="color"
+                class="stroke-color"
+                value="#000000"
+                oninput="onSetStrokeColor(this.value)"
+              />
+            </label>
 
             <label class="color-control">
               <img src="imgs/icon-font-color.png" alt="Font Color" />
