@@ -7,6 +7,7 @@ function onInit() {
   renderMeme();
 
   renderGallery();
+  renderKeywords();
 }
 
 function onToggleMenu() {

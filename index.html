@@ -40,17 +40,18 @@
       <section class="gallery">
         <div class="gallery-controls">
           <div class="search-container">
-            <input type="search" class="gallery-search" placeholder="Search" />
+            <input
+              type="search"
+              class="gallery-search"
+              placeholder="Search"
+              oninput="onSearchImgs(this.value)"
+              onkeydown="onSearchKeyDown(event)"
+            />
           </div>
 
-          <div class="keyword-list">
-            <span>Funny</span>
-            <span>Animal</span>
-            <span>Men</span>
-            <span>Women</span>
-          </div>
+          <div class="keyword-list"></div>
 
-          <button class="btn-more">More</button>
+          <button class="btn-more" onclick="onToggleKeywords()">More</button>
         </div>
 
         <div class="gallery-grid"></div>

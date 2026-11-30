@@ -3,11 +3,32 @@
 const gImgs = [];
 
 function createImgs() {
+  const keywords = [
+    ["funny", "men", "politics", "speech"],
+    ["animal", "dog", "cute", "love"],
+    ["animal", "dog", "baby", "sleep"],
+    ["animal", "cat", "sleep", "cute"],
+    ["baby", "success", "happy", "victory"],
+    ["funny", "men", "aliens", "surprised"],
+    ["baby", "funny", "surprised"],
+    ["funny", "men", "movie", "sarcasm"],
+    ["baby", "funny", "evil", "happy"],
+    ["men", "politics", "happy", "laugh"],
+    ["men", "love", "kiss"],
+    ["men", "funny", "pointing"],
+    ["men", "movie", "cheers", "celebration"],
+    ["men", "movie", "serious", "matrix"],
+    ["men", "movie", "fantasy"],
+    ["men", "movie", "facepalm", "sad"],
+    ["men", "politics", "serious"],
+    ["funny", "movie", "cartoon", "animation"],
+  ];
+
   for (let i = 1; i <= 18; i++) {
     gImgs.push({
       id: i,
       url: `imgs/meme-imgs (square)/${i}.jpg`,
-      keywords: [],
+      keywords: keywords[i - 1],
     });
   }
 }
@@ -39,7 +60,8 @@ var gMeme = {
   ],
 };
 
-var gKeywordSearchCountMap = { funny: 12, cat: 16, baby: 2 };
+var gKeywordSearchCountMap =
+  JSON.parse(localStorage.getItem("keywordCounts")) || {};
 
 function getMeme() {
   return gMeme;
@@ -127,4 +149,36 @@ function deleteLine() {
   if (gMeme.selectedLineIdx >= gMeme.lines.length) {
     gMeme.selectedLineIdx = gMeme.lines.length - 1;
   }
+}
+
+function filterImgs(keyword) {
+  return gImgs.filter((img) =>
+    img.keywords.some((word) => word.includes(keyword)),
+  );
+}
+
+function getKeywords() {
+  const keywords = [];
+
+  gImgs.forEach((img) => {
+    img.keywords.forEach((word) => {
+      if (!keywords.includes(word)) {
+        keywords.push(word);
+      }
+    });
+  });
+
+  return keywords;
+}
+
+function getKeywordSearchCount(keyword) {
+  return gKeywordSearchCountMap[keyword] || 0;
+}
+
+function increaseKeywordCount(keyword) {
+  if (!getKeywords().includes(keyword)) return;
+
+  gKeywordSearchCountMap[keyword] = getKeywordSearchCount(keyword) + 1;
+
+  localStorage.setItem("keywordCounts", JSON.stringify(gKeywordSearchCountMap));
 }
