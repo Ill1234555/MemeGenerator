@@ -3,6 +3,24 @@
 let gElCanvas;
 let gCtx;
 let gDrag = null;
+const gStickerImgs = {};
+
+let gStickerPage = 0;
+
+const gStickerOptions = [
+  "angry",
+  "grin",
+  "scared",
+  "sad",
+  "😂",
+  "😍",
+  "😎",
+  "🤔",
+  "💀",
+  "🔥",
+  "❤️",
+  "👑",
+];
 
 const gMoveIcon = new Image();
 gMoveIcon.src = "imgs/icon-move-line.png";
@@ -13,6 +31,17 @@ const MOVE_ICON_RADIUS = 15;
 function initMemeEditor() {
   gElCanvas = document.querySelector("canvas");
   gCtx = gElCanvas.getContext("2d");
+
+  const stickers = ["angry", "grin", "scared", "sad"];
+
+  stickers.forEach((sticker) => {
+    const img = new Image();
+
+    gStickerImgs[sticker] = img;
+    img.src = `imgs/sticker-${sticker}.png`;
+  });
+
+  renderStickers();
 }
 
 function renderMeme(showFrame = true, onRendered = null) {
@@ -31,10 +60,10 @@ function renderMeme(showFrame = true, onRendered = null) {
   const elStrokeColor = document.querySelector(".stroke-color");
   elStrokeColor.value = line ? line.strokeColor : "#000000";
 
-  elInput.disabled = !line;
-  elColor.disabled = !line;
-  elFont.disabled = !line;
-  elStrokeColor.disabled = !line;
+  elInput.disabled = !line || !!line.sticker;
+  elColor.disabled = !line || !!line.sticker;
+  elFont.disabled = !line || !!line.sticker;
+  elStrokeColor.disabled = !line || !!line.sticker;
 
   const elButtons = document.querySelectorAll(
     ".text-controls button, .btn-switch, .btn-delete",
@@ -72,7 +101,8 @@ function renderMeme(showFrame = true, onRendered = null) {
       let y;
 
       if (currLine.posY === null) {
-        if (i === 0) y = 95;
+        if (currLine.sticker) y = gElCanvas.height / 2;
+        else if (i === 0) y = 95;
         else if (i === 1) y = gElCanvas.height - 100;
         else y = gElCanvas.height / 2;
 
@@ -116,11 +146,13 @@ function renderMeme(showFrame = true, onRendered = null) {
 
       if (!wrappedLines.length) wrappedLines.push("");
 
-      const textWidth = Math.max(
-        ...wrappedLines.map((txt) => gCtx.measureText(txt).width),
-      );
+      const textWidth = currLine.sticker
+        ? currLine.size
+        : Math.max(...wrappedLines.map((txt) => gCtx.measureText(txt).width));
 
-      const textHeight = wrappedLines.length * lineHeight;
+      const textHeight = currLine.sticker
+        ? currLine.size
+        : wrappedLines.length * lineHeight;
 
       let startX;
 
@@ -193,15 +225,49 @@ function renderMeme(showFrame = true, onRendered = null) {
         }
       }
 
-      gCtx.fillStyle = currLine.color;
-      gCtx.strokeStyle = currLine.strokeColor;
-      gCtx.lineWidth = 2;
+      if (currLine.sticker) {
+        const stickerImg = gStickerImgs[currLine.sticker];
 
-      for (let j = 0; j < wrappedLines.length; j++) {
-        const lineY = startY + lineHeight / 2 + j * lineHeight;
+        if (!stickerImg) {
+          gCtx.font = `${currLine.size * 0.85}px Arial`;
+          gCtx.textAlign = "center";
+          gCtx.textBaseline = "middle";
+          gCtx.fillStyle = "#ffffff";
 
-        gCtx.strokeText(wrappedLines[j], x, lineY);
-        gCtx.fillText(wrappedLines[j], x, lineY);
+          gCtx.fillText(
+            currLine.sticker,
+            startX + textWidth / 2,
+            startY + textHeight / 2,
+            textWidth,
+          );
+        } else if (stickerImg.complete && stickerImg.naturalWidth) {
+          const stickerScale = Math.min(
+            textWidth / stickerImg.naturalWidth,
+            textHeight / stickerImg.naturalHeight,
+          );
+
+          const width = stickerImg.naturalWidth * stickerScale;
+          const height = stickerImg.naturalHeight * stickerScale;
+
+          gCtx.drawImage(
+            stickerImg,
+            startX + (textWidth - width) / 2,
+            startY + (textHeight - height) / 2,
+            width,
+            height,
+          );
+        }
+      } else {
+        gCtx.fillStyle = currLine.color;
+        gCtx.strokeStyle = currLine.strokeColor;
+        gCtx.lineWidth = 2;
+
+        for (let j = 0; j < wrappedLines.length; j++) {
+          const lineY = startY + lineHeight / 2 + j * lineHeight;
+
+          gCtx.strokeText(wrappedLines[j], x, lineY);
+          gCtx.fillText(wrappedLines[j], x, lineY);
+        }
       }
     }
     if (onRendered) onRendered();
@@ -406,4 +472,41 @@ function onCanvasUp() {
 function onDeleteLine() {
   deleteLine();
   renderMeme();
+}
+
+function onAddSticker(sticker) {
+  addSticker(sticker);
+
+  const img = gStickerImgs[sticker];
+
+  if (!img || (img.complete && img.naturalWidth)) {
+    renderMeme();
+  } else {
+    img.onload = () => renderMeme();
+  }
+}
+
+function renderStickers() {
+  const start = gStickerPage * 4;
+  const stickers = gStickerOptions.slice(start, start + 4);
+
+  const elList = document.querySelector(".sticker-list");
+
+  elList.innerHTML = stickers
+    .map((sticker) => {
+      const content = gStickerImgs[sticker]
+        ? `<img src="imgs/sticker-${sticker}.png" alt="${sticker}">`
+        : `<span class="sticker-emoji">${sticker}</span>`;
+
+      return `<button onclick="onAddSticker('${sticker}')">${content}</button>`;
+    })
+    .join("");
+}
+
+function onChangeStickerPage(diff) {
+  const pageCount = Math.ceil(gStickerOptions.length / 4);
+
+  gStickerPage = (gStickerPage + diff + pageCount) % pageCount;
+
+  renderStickers();
 }

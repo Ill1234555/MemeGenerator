@@ -88,14 +88,21 @@ function setLineColor(color) {
 }
 
 function changeLineSize(diff) {
-  gMeme.lines[gMeme.selectedLineIdx].size += diff;
+  const line = gMeme.lines[gMeme.selectedLineIdx];
 
-  if (gMeme.lines[gMeme.selectedLineIdx].size < 10) {
-    gMeme.lines[gMeme.selectedLineIdx].size = 10;
+  if (!line) return;
+
+  const minSize = line.sticker ? 20 : 10;
+  const maxSize = line.sticker ? 220 : 80;
+
+  line.size += line.sticker ? diff * 3 : diff;
+
+  if (line.size < minSize) {
+    line.size = minSize;
   }
 
-  if (gMeme.lines[gMeme.selectedLineIdx].size > 80) {
-    gMeme.lines[gMeme.selectedLineIdx].size = 80;
+  if (line.size > maxSize) {
+    line.size = maxSize;
   }
 }
 
@@ -181,4 +188,20 @@ function increaseKeywordCount(keyword) {
   gKeywordSearchCountMap[keyword] = getKeywordSearchCount(keyword) + 1;
 
   localStorage.setItem("keywordCounts", JSON.stringify(gKeywordSearchCountMap));
+}
+
+function addSticker(sticker) {
+  gMeme.lines.push({
+    sticker: sticker,
+    txt: "",
+    size: 70,
+    color: "#ffffff",
+    font: "Impact",
+    align: "center",
+    strokeColor: "#000000",
+    posX: null,
+    posY: null,
+  });
+
+  gMeme.selectedLineIdx = gMeme.lines.length - 1;
 }

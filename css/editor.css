@@ -195,6 +195,15 @@ canvas {
   max-height: 68px;
 }
 
+.sticker-list {
+  display: contents;
+}
+
+.sticker-emoji {
+  font-size: clamp(24px, 7vw, 48px);
+  line-height: 1;
+}
+
 .export-controls {
   display: flex;
   gap: 18px;
